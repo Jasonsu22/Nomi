@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg"><img src="Design/README/download-en.svg" height="54" alt="Download for Mac"></a>
-  <a href="https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe"><img src="Design/README/download-windows-en.svg" height="54" alt="Download for Windows"></a>
+  <a href="https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe"><img src="Design/README/download-windows-en.svg" height="54" alt="Download for Windows"></a>
   <a href="https://nomi.software/#video"><img src="Design/README/watch-en.svg" height="54" alt="Watch the video"></a>
 </p>
 
@@ -32,7 +32,7 @@
 
 ## ⚡ Quick start
 
-1. **Install:** [download for Mac](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg) (Apple silicon, macOS 26) or [for Windows](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe) (10 and 11), then open it. [First-launch steps ↓](#-install)
+1. **Install:** [download for Mac](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg) (Apple silicon, macOS 26) or [for Windows](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe) (10 and 11), then open it. [First-launch steps ↓](#-install)
 2. **Set up once:** the setup guide downloads the speech and translation models. After that they work offline.
 3. **Record:** click **Start Recording** in class. The teacher's words appear as they speak, with the translation underneath.
 
@@ -113,7 +113,7 @@ You only do this once. Nomi needs macOS 26 or later on Apple silicon (M1 or newe
 
 ### Windows (preview)
 
-1. **[Download the Windows installer](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe)** and run it. It installs for your account, so no administrator rights are needed.
+1. **[Download the Windows installer](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe)** and run it. It installs for your account, so no administrator rights are needed.
 2. If Windows says "Windows protected your PC", choose **More info › Run anyway**. The installer is not signed yet.
 3. Open Nomi from the Start menu. The setup guide downloads the models that suit your PC (1–4 GB).
 

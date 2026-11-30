@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg"><img src="Design/README/download-zh.svg" height="54" alt="下载 Mac 版"></a>
-  <a href="https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe"><img src="Design/README/download-windows-zh.svg" height="54" alt="下载 Windows 版"></a>
+  <a href="https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe"><img src="Design/README/download-windows-zh.svg" height="54" alt="下载 Windows 版"></a>
   <a href="https://nomi.software/?lang=zh#video"><img src="Design/README/watch-zh.svg" height="54" alt="观看介绍视频"></a>
 </p>
 
@@ -32,7 +32,7 @@
 
 ## ⚡ 快速开始
 
-1. **安装：**[下载 Mac 版](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg)（Apple 芯片，macOS 26）或 [Windows 版](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe)（Windows 10 和 11），然后打开。[第一次打开的步骤 ↓](#-%E5%AE%89%E8%A3%85)
+1. **安装：**[下载 Mac 版](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg)（Apple 芯片，macOS 26）或 [Windows 版](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe)（Windows 10 和 11），然后打开。[第一次打开的步骤 ↓](#-%E5%AE%89%E8%A3%85)
 2. **设置一次：**设置向导会下载语音识别和翻译模型，之后离线也能用。
 3. **录音：**上课时点 **开始录制**，老师的话会随说随出，译文显示在下方。
 
@@ -113,7 +113,7 @@
 
 ### Windows（预览版）
 
-1. **[下载 Windows 安装程序](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe)** 并运行。它只安装到你的账户，不需要管理员权限。
+1. **[下载 Windows 安装程序](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.4/Nomi-0.10.4-x64-setup.exe)** 并运行。它只安装到你的账户，不需要管理员权限。
 2. 如果 Windows 提示「Windows 已保护你的电脑」，点 **更多信息 › 仍要运行**。安装程序暂时还没有签名。
 3. 从开始菜单打开 Nomi。设置向导会下载适合你电脑的模型（1–4 GB）。
 
