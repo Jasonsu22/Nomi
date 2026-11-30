@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
@@ -223,16 +223,52 @@ fn replay_wav(args: Vec<String>) -> Result<()> {
     write_event(&mut file, &state_event(&pipeline, "listening"))?;
     let started = Instant::now();
     let mut latencies_ms = Vec::new();
+    // --live feeds the audio at the speed it was spoken, as the microphone does, and reports how
+    // long after the words were said each line and each grey preview reached the screen.
+    let live = args.iter().any(|arg| arg == "--live");
+    let mut live_lags = Vec::new();
+    let mut preview_lags = Vec::new();
+    let mut fed = 0.0_f64;
     for chunk in samples.chunks(1600) {
+        if live {
+            let due = started + Duration::from_secs_f64(fed);
+            if let Some(wait) = due.checked_duration_since(Instant::now()) {
+                std::thread::sleep(wait);
+            }
+        }
+        fed += chunk.len() as f64 / 16_000.0;
         let chunk_started = Instant::now();
         for event in pipeline.push_audio(chunk) {
             if let OutEvent::Commit { id, end, .. } = &event {
                 let latency_ms = chunk_started.elapsed().as_millis();
                 latencies_ms.push(latency_ms);
-                eprintln!("commit id={id} audio_end={end:.2} latency_ms={latency_ms}");
+                if live {
+                    let lag = started.elapsed().as_secs_f64() - end;
+                    live_lags.push(lag);
+                    eprintln!("commit id={id} audio_end={end:.2} shown_after_s={lag:.2}");
+                } else {
+                    eprintln!("commit id={id} audio_end={end:.2} latency_ms={latency_ms}");
+                }
+            }
+            if live && matches!(event, OutEvent::Tail { .. }) {
+                preview_lags.push(started.elapsed().as_secs_f64() - fed);
             }
             write_event(&mut file, &event)?;
         }
+    }
+    if live {
+        let summary = |name: &str, values: &mut Vec<f64>| {
+            if values.is_empty() {
+                return;
+            }
+            values.sort_by(f64::total_cmp);
+            let mean = values.iter().sum::<f64>() / values.len() as f64;
+            let p90 = values[((values.len() - 1) as f64 * 0.9).round() as usize];
+            eprintln!("{name} count={} mean_s={mean:.2} p90_s={p90:.2} max_s={:.2}", values.len(), values[values.len() - 1]);
+        };
+        summary("live_commit_lag", &mut live_lags);
+        summary("live_preview_lag", &mut preview_lags);
+        eprintln!("live_behind_at_end_s={:.2}", started.elapsed().as_secs_f64() - fed);
     }
     write_event(&mut file, &state_event(&pipeline, "stopping"))?;
     let finish_started = Instant::now();

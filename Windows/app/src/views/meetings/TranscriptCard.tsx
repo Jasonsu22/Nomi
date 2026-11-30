@@ -56,17 +56,23 @@ export const ParagraphRow = memo(function ParagraphRow({ paragraph, sourceLangua
   const translation = renderedTranslation(paragraph, targetLanguage);
   const labelled = showSpeakers && !!voices && paragraph.commits.some((c) => c.speaker);
   const pending = paragraph.tail.trim();
+  // The words still being heard follow in grey, labelled or not. Without them a labelled paragraph
+  // showed nothing new until the teacher paused.
+  const pendingSpan = pending && (
+    <span className="text-[var(--text-2)]">
+      {TranscriptText.needsSeparator(source, pending, sourceLanguage) ? " " : ""}
+      {pending}
+    </span>
+  );
   const spoken = labelled ? (
-    <SpeakerText paragraph={paragraph} voices={voices!} field="source" size={fontSize} base="var(--text)" sourceLanguage={sourceLanguage} targetLanguage={targetLanguage} />
+    <>
+      <SpeakerText paragraph={paragraph} voices={voices!} field="source" size={fontSize} base="var(--text)" sourceLanguage={sourceLanguage} targetLanguage={targetLanguage} />
+      {pendingSpan}
+    </>
   ) : (
     <>
       <span>{source}</span>
-      {pending && (
-        <span className="text-[var(--text-2)]">
-          {TranscriptText.needsSeparator(source, pending, sourceLanguage) ? " " : ""}
-          {pending}
-        </span>
-      )}
+      {pendingSpan}
     </>
   );
   const translated = labelled ? <SpeakerText paragraph={paragraph} voices={voices!} field="translation" size={fontSize - 1} base="var(--text-2)" sourceLanguage={sourceLanguage} targetLanguage={targetLanguage} /> : translation;

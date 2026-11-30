@@ -54,12 +54,17 @@ pub struct Pipeline {
     /// When interim passes run. Each one re-reads the growing phrase, so on a slow PC they are
     /// most of the speech model's work (Phase 0 findings).
     interim: Interim,
-    /// Wall time at the first chunk of this session, to tell when the engine falls behind the audio.
+    /// Wall time at which this session's audio would have started if every chunk since the engine
+    /// last waited for audio arrived live. Behind = now - this - audio heard. It is set again
+    /// whenever the engine had to wait for the next chunk, so a pause doesn't count as being behind.
     session_started: Option<Instant>,
+    /// When the previous chunk finished processing.
+    last_returned: Option<Instant>,
 }
 
-/// `NOMI_INTERIM`: `all` (default, as on the Mac), `skip-busy` (skip an interim pass while the
-/// engine is more than a second behind live audio) or `off` (finished phrases only).
+/// `NOMI_INTERIM`: `skip-busy` (the default: skip an interim pass while the engine is more than a
+/// second behind live audio), `all` (run every one, even when that leaves the text further and
+/// further behind) or `off` (finished phrases only).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Interim {
     All,
@@ -74,15 +79,18 @@ impl Interim {
 
     fn parse(value: &str) -> Self {
         match value.trim() {
-            "skip-busy" => Self::SkipBusy,
+            "all" => Self::All,
             "off" => Self::Off,
-            _ => Self::All,
+            _ => Self::SkipBusy,
         }
     }
 }
 
 /// Seconds behind live audio after which `skip-busy` stops interim passes.
 const BEHIND_LIMIT: f64 = 1.0;
+/// A wait this long before the next chunk means none were queued: the engine is caught up.
+/// Queued chunks follow each other within a millisecond or two.
+const CAUGHT_UP_GAP: Duration = Duration::from_millis(30);
 
 /// The same short line coming back phrase after phrase. Up to `ALLOWED` in a row are kept.
 #[derive(Default)]
@@ -186,6 +194,7 @@ impl Pipeline {
             repeated_finals: RepeatedFinals::default(),
             interim: Interim::from_env(),
             session_started: None,
+            last_returned: None,
         };
         if pipeline.asr_status.files_ready {
             if let Err(error) = pipeline.load_asr() {
@@ -208,6 +217,7 @@ impl Pipeline {
         self.committer = Committer::new(source_language);
         self.clock = 0.0;
         self.session_started = None;
+        self.last_returned = None;
         self.last_level = 0.0;
         self.revision = 0;
         self.translation_retry_at = None;
@@ -462,10 +472,13 @@ impl Pipeline {
 
     pub fn push_audio(&mut self, samples: &[f32]) -> Vec<OutEvent> {
         let mut events = Vec::new();
-        if self.session_started.is_none() {
-            // The first chunk was spoken during the time it covers.
-            let spoken = std::time::Duration::from_secs_f64(samples.len() as f64 / 16_000.0);
-            self.session_started = Some(Instant::now().checked_sub(spoken).unwrap_or_else(Instant::now));
+        let now = Instant::now();
+        // Chunks that queued up while the engine was busy arrive back to back. A gap means the
+        // engine waited for this one, so it is caught up: this chunk was spoken just now.
+        let waited = self.last_returned.map_or(true, |at| now.duration_since(at) >= CAUGHT_UP_GAP);
+        if waited {
+            let heard = Duration::from_secs_f64(self.clock + samples.len() as f64 / 16_000.0);
+            self.session_started = Some(now.checked_sub(heard).unwrap_or(now));
         }
         let before = self.clock;
         self.clock += samples.len() as f64 / 16_000.0;
@@ -484,6 +497,7 @@ impl Pipeline {
         }
         let segments = self.vad.push(samples);
         events.extend(self.consume(segments));
+        self.last_returned = Some(Instant::now());
         events
     }
 
@@ -802,7 +816,7 @@ mod interim_tests {
 
     #[test]
     fn interim_mode_reads_the_setting() {
-        assert_eq!(Interim::parse(""), Interim::All);
+        assert_eq!(Interim::parse(""), Interim::SkipBusy);
         assert_eq!(Interim::parse("all"), Interim::All);
         assert_eq!(Interim::parse("skip-busy"), Interim::SkipBusy);
         assert_eq!(Interim::parse("off"), Interim::Off);

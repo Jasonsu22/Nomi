@@ -80,7 +80,16 @@ struct ParagraphRow: View, Equatable {
     }
 
     private var spoken: Text {
-        labelled ? speakerText(\.source, size: fontSize, base: AppColor.textPrimary) : plainSpoken
+        labelled ? speakerText(\.source, size: fontSize, base: AppColor.textPrimary) + pendingText : plainSpoken
+    }
+
+    /// The words still being heard, in grey after the labelled lines. Without it a labelled
+    /// paragraph showed nothing new until the teacher paused.
+    private var pendingText: Text {
+        let pending = paragraph.tail.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !pending.isEmpty else { return Text("") }
+        let separator = TranscriptText.needsSeparator(source, pending, language: sourceLanguage) ? " " : ""
+        return Text(separator + pending).foregroundStyle(AppColor.textSecondary)
     }
 
     /// The words split into one run per speaker, each starting with the speaker's name in their
