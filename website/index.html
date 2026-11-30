@@ -1178,5 +1178,21 @@ footer { padding: 48px 0 56px; color: var(--text-3); font-size: 14px; }
   applyLanguage(initial);
 })();
 </script>
+<script>
+// Windows releases are pre-releases (Latest belongs to the Mac updater), so GitHub's
+// releases/latest link can't reach them. Ask GitHub for the newest windows-v* installer and point
+// every Windows button there; the version written in the links above stays as the fallback.
+(function () {
+  fetch("https://api.github.com/repos/Jasonsu22/Nomi/releases?per_page=30", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (releases) {
+      var release = releases.find(function (x) { return !x.draft && /^windows-v/.test(x.tag_name); });
+      var asset = release && release.assets.find(function (a) { return /-x64-setup\.exe$/.test(a.name); });
+      if (!asset) return;
+      document.querySelectorAll('a[data-os="windows"]').forEach(function (a) { a.href = asset.browser_download_url; });
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>
