@@ -39,8 +39,17 @@ func hash(_ i: Int, _ salt: Int = 0) -> Double {
 
 // MARK: - Palette
 
-let navy0: UInt32 = 0x05121E, navy1: UInt32 = 0x0B2438, blue: UInt32 = 0x004A77, sky: UInt32 = 0x7CC4F2
-let ice: UInt32 = 0xC2E8FF, leaf: UInt32 = 0x20B68A, mint: UInt32 = 0x8EDDBA, paper: UInt32 = 0xF4F7FB
+/// `--light` renders the same film in the app's light appearance, for the website in light mode.
+let light = CommandLine.arguments.contains("--light")
+func pick(_ dark: UInt32, _ lightValue: UInt32) -> UInt32 { light ? lightValue : dark }
+
+let navy0: UInt32 = pick(0x05121E, 0xE9EDF6), navy1: UInt32 = pick(0x0B2438, 0xF4F7FB), blue: UInt32 = 0x004A77
+let sky: UInt32 = pick(0x7CC4F2, 0x2E8BC9)
+let ice: UInt32 = pick(0xC2E8FF, 0x17587E), leaf: UInt32 = 0x20B68A, mint: UInt32 = 0x8EDDBA, paper: UInt32 = 0xF4F7FB
+/// Text and lines drawn straight on the background: white on navy, ink on the light canvas.
+let fg: UInt32 = pick(0xFFFFFF, 0x111418)
+/// The green used for emphasised words; mint is too pale to read on the light canvas.
+let accentText: UInt32 = pick(0x8EDDBA, 0x138A68)
 let paper2: UInt32 = 0xE4ECF5, ink: UInt32 = 0x111418, gray: UInt32 = 0x8A929D, draft: UInt32 = 0xA9B1BC
 let red: UInt32 = 0xE5484D, sun: UInt32 = 0xFFC857, white: UInt32 = 0xFFFFFF
 
@@ -187,7 +196,7 @@ func pieces(_ s: String, _ size: CGFloat, _ weight: NSFont.Weight, rounded: Bool
     }
     return (result, width(whole))
 }
-struct Look { var dx: CGFloat = 0; var dy: CGFloat = 0; var scale: Double = 1; var alpha: Double = 1; var color: UInt32 = white }
+struct Look { var dx: CGFloat = 0; var dy: CGFloat = 0; var scale: Double = 1; var alpha: Double = 1; var color: UInt32 = fg }
 /// Draws a line piece by piece so each word or letter can move on its own.
 func kinetic(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, _ weight: NSFont.Weight, anchor: CGFloat = 0, rounded: Bool = false,
              tracking: CGFloat = 0, characters: Bool = false, look: (Int, Piece) -> Look) {
@@ -298,9 +307,10 @@ func drawLeaf(at: CGPoint, height: CGFloat, rotate: Double = 0, anchor: CGPoint?
 
 // MARK: - The app's dark palette (Sources/LectureNoteApp/DesignSystem/Colors.swift)
 
-let dCanvas: UInt32 = 0x0F1216, dSurface: UInt32 = 0x181C21, dInset: UInt32 = 0x1F242B, dSel: UInt32 = 0x1D3A50, dOnSel: UInt32 = 0xCDEBFF
-let dAcc: UInt32 = 0x7CC4F2, dOnAcc: UInt32 = 0x0F1216, dSoft: UInt32 = 0x1A2C3A, dGreen: UInt32 = 0x34C99B
-let dText: UInt32 = 0xE6E8EB, dSec: UInt32 = 0x9AA3AD, dSep: UInt32 = 0x2A3038
+let dCanvas: UInt32 = pick(0x0F1216, 0xE9EDF6), dSurface: UInt32 = pick(0x181C21, 0xFFFFFF), dInset: UInt32 = pick(0x1F242B, 0xEBF0F6)
+let dSel: UInt32 = pick(0x1D3A50, 0xC2E8FF), dOnSel: UInt32 = pick(0xCDEBFF, 0x17587E)
+let dAcc: UInt32 = pick(0x7CC4F2, 0x004A77), dOnAcc: UInt32 = pick(0x0F1216, 0xFFFFFF), dSoft: UInt32 = pick(0x1A2C3A, 0xE3F3FF), dGreen: UInt32 = pick(0x34C99B, 0x20B68A)
+let dText: UInt32 = pick(0xE6E8EB, 0x111418), dSec: UInt32 = pick(0x9AA3AD, 0x5E6670), dSep: UInt32 = pick(0x2A3038, 0xD5DCE6)
 
 // MARK: - Drawing helpers for the demos
 
@@ -395,7 +405,7 @@ func clickRipple(_ p: CGPoint, _ t: Double, at: Double) {
     if k > 0 && k < 1 { ring(p, 10 + 46 * outCubic(k), white, 0.55 * (1 - k), width: 2.5) }
 }
 func backdrop(_ t: Double) {
-    radialBackground(0x0D2535, navy0, at: CGPoint(x: W / 2, y: 420), radius: 1250)
+    radialBackground(pick(0x0D2535, 0xFFFFFF), navy0, at: CGPoint(x: W / 2, y: 420), radius: 1250)
     glow(CGPoint(x: 330 + 70 * sin(t * 0.31), y: 880), 760, leaf, 0.10)
     glow(CGPoint(x: 1620, y: 180 + 50 * cos(t * 0.27)), 820, sky, 0.12)
 }
@@ -404,7 +414,7 @@ func headline(_ title: String, _ sub: String?, _ t: Double, from a: Double, to b
     guard t > a, out < 1 else { return }
     kinetic(title, W / 2, 96, 56, .bold, anchor: 0.5, tracking: -0.6) { i, _ in
         let p = outExpo(prog(t, a + Double(i) * 0.05, a + 0.6 + Double(i) * 0.05))
-        return Look(dy: (1 - p) * 34 - out * 16, alpha: p * (1 - out), color: i >= accentFrom ? mint : white)
+        return Look(dy: (1 - p) * 34 - out * 16, alpha: p * (1 - out), color: i >= accentFrom ? accentText : fg)
     }
     if let sub {
         let p = outCubic(prog(t, a + 0.35, a + 0.9))
@@ -417,7 +427,7 @@ func lowerCaption(_ s: String, _ t: Double, from a: Double, to b: Double) {
     guard k > 0 else { return }
     let g = CGGradient(colorsSpace: space, colors: [rgb(navy0, 0), rgb(navy0, 0.94 * k)] as CFArray, locations: [0, 0.75])!
     c.drawLinearGradient(g, start: CGPoint(x: 0, y: H - 260), end: CGPoint(x: 0, y: H), options: [])
-    text(s, W / 2, H - 58 + (1 - outCubic(k)) * 14, 38, .semibold, color: white, alpha: k, anchor: 0.5, tracking: -0.3)
+    text(s, W / 2, H - 58 + (1 - outCubic(k)) * 14, 38, .semibold, color: fg, alpha: k, anchor: 0.5, tracking: -0.3)
 }
 
 // MARK: - Sample lecture (invented for the video)
@@ -513,7 +523,7 @@ func chip(_ s: String, _ x: CGFloat, icon: String? = nil) -> CGFloat {
 func meetingHeader() {
     circle(CGPoint(x: 112, y: 116), 16, dSurface)
     symbol("chevron.left", CGPoint(x: 112, y: 116), 13, dText, weight: .semibold)
-    circle(CGPoint(x: 156, y: 116), 16, 0x24404F)
+    circle(CGPoint(x: 156, y: 116), 16, pick(0x24404F, 0xC2E8FF))
     symbol("brain.head.profile", CGPoint(x: 156, y: 116), 15, dAcc)
     text("Neuroscience · Lecture 7", 184, 123, 20, .semibold, color: dText)
     circle(CGPoint(x: 1140, y: 116), 16, dSurface)
@@ -830,9 +840,9 @@ func chatPage(_ t: Double) {
 func axon(_ t: Double, _ r: CGRect, myelin m: Double, phase: Double, name: String, speed: String) {
     // m is how much of the axon is wrapped. At 0 the signal crawls; wrapped, it jumps between the gaps.
     text(name, r.minX, r.minY - 10, 13, .medium, color: dSec)
-    text(speed, r.maxX, r.minY - 10, 13, .semibold, color: m > 0.05 ? mint : dSec, anchor: 1)
+    text(speed, r.maxX, r.minY - 10, 13, .semibold, color: m > 0.05 ? accentText : dSec, anchor: 1)
     let tube = CGRect(x: r.minX, y: r.midY - 7, width: r.width, height: 14)
-    fillPath(roundRect(tube, 7), 0x2E3640)
+    fillPath(roundRect(tube, 7), pick(0x2E3640, 0xD5DCE6))
     let segments = 6
     let gap: CGFloat = 12
     let segWidth = (r.width - gap * CGFloat(segments + 1)) / CGFloat(segments)
@@ -889,7 +899,7 @@ func figure(_ t: Double, _ o: CGPoint) {
             let track = CGRect(x: r.minX + 24, y: r.minY + 262, width: r.width - 218, height: 6)
             text("Myelin", r.minX + 24, r.minY + 250, 13, .medium, color: dSec)
             text(String(format: "%.0f%%", m * 100), track.maxX, r.minY + 250, 13, .semibold, color: dText, anchor: 1)
-            fillPath(roundRect(track, 3), 0x3A414A)
+            fillPath(roundRect(track, 3), pick(0x3A414A, 0xB0B4BD))
             let knob = CGPoint(x: track.minX + track.width * CGFloat(m), y: track.midY)
             fillPath(roundRect(CGRect(x: track.minX, y: track.minY, width: knob.x - track.minX, height: 6), 3), dAcc)
             state { c.setShadow(offset: CGSize(width: 0, height: -2), blur: 6, color: rgb(0, 0.5)); circle(knob, 10, white) }
@@ -941,7 +951,7 @@ func appWindow(_ t: Double, alpha: Double = 1) {
                     questionPopup(t, enter: prog(t, 29.0, 29.6) * (1 - prog(t, 33.7, 34.0)))
                 }
             }
-            strokePath(roundRect(rect, 16), white, 0.09, width: 1)
+            strokePath(roundRect(rect, 16), fg, 0.09, width: 1)
         }
     }
 }
@@ -979,7 +989,7 @@ func openingTerms(_ t: Double, alpha: Double) {
         let span = Double(W) + 900
         var x = (hash(i, 3) * span + speed * t).truncatingRemainder(dividingBy: span)
         if x < 0 { x += span }
-        text(term, x - 450, 60 + hash(i, 2) * 960, size, depth == 2 ? .semibold : .regular, color: depth == 0 ? sky : white, alpha: [0.13, 0.2, 0.28][depth] * alpha, anchor: 0.5)
+        text(term, x - 450, 60 + hash(i, 2) * 960, size, depth == 2 ? .semibold : .regular, color: depth == 0 ? sky : fg, alpha: [0.13, 0.2, 0.28][depth] * alpha, anchor: 0.5)
     }
 }
 func handwriting(_ s: String, _ x: CGFloat, _ y: CGFloat, _ size: CGFloat, color: UInt32) {
@@ -1035,13 +1045,13 @@ func sceneOpen(_ t: Double) {
             let starts = [0.25, 0.5, 0.75, 1.25]
             kinetic("The teacher talks fast.", x, mix(560, 420, shift), mix(124, 84, shift), .heavy, anchor: anchor, tracking: -1.6) { i, _ in
                 let p = prog(t, starts[i], starts[i] + 0.35)
-                var look = Look(scale: 1.5 - 0.5 * outExpo(p), alpha: min(1, p * 6), color: i == 3 ? leaf : white)
+                var look = Look(scale: 1.5 - 0.5 * outExpo(p), alpha: min(1, p * 6), color: i == 3 ? leaf : fg)
                 if i == 3 { look.dx = CGFloat(sin(t * 95) * 8 * (1 - prog(t, 1.25, 1.6))) }
                 return look
             }
             let second = prog(t, 3.0, 3.5)
-            text("You can't listen and", 110, 530 + (1 - outCubic(second)) * 20, 52, .semibold, color: white, alpha: second)
-            text("write at the same time.", 110, 596 + (1 - outCubic(second)) * 20, 52, .semibold, color: white, alpha: prog(t, 3.2, 3.7))
+            text("You can't listen and", 110, 530 + (1 - outCubic(second)) * 20, 52, .semibold, color: fg, alpha: second)
+            text("write at the same time.", 110, 596 + (1 - outCubic(second)) * 20, 52, .semibold, color: fg, alpha: prog(t, 3.2, 3.7))
         }
     }
     group(1 - fade) { notebook(t, enter: prog(t, 2.6, 3.5)) }
@@ -1075,7 +1085,7 @@ func sceneLogo(_ t: Double) {
     let out = prog(t, 9.2, 9.5)
     kinetic("Nomi", W / 2, 730, 142, .bold, anchor: 0.5, rounded: true, tracking: -2, characters: true) { i, _ in
         let p = outCubic(prog(bloom, 0.25 + Double(i) * 0.06, 0.7 + Double(i) * 0.06))
-        return Look(dy: (1 - p) * 60, scale: 0.9 + 0.1 * p, alpha: p * (1 - out), color: white)
+        return Look(dy: (1 - p) * 60, scale: 0.9 + 0.1 * p, alpha: p * (1 - out), color: fg)
     }
     let tag = outCubic(prog(bloom, 0.7, 1.15))
     text("Understand every lecture, in your own language.", W / 2, 806 + (1 - tag) * 18, 36, .regular, color: ice, alpha: tag * (1 - out), anchor: 0.5)
@@ -1087,7 +1097,7 @@ func sceneLogo(_ t: Double) {
 
 func sceneEnd(_ t: Double) {
     let local = t - 63
-    radialBackground(blend(navy1, blue, 0.6), navy0, at: CGPoint(x: W / 2, y: 400), radius: 1250)
+    radialBackground(light ? 0xFFFFFF : blend(navy1, blue, 0.6), navy0, at: CGPoint(x: W / 2, y: 400), radius: 1250)
     state {
         c.translateBy(x: W / 2, y: 400)
         c.rotate(by: t * 0.05)
@@ -1102,12 +1112,12 @@ func sceneEnd(_ t: Double) {
     drawLeaf(at: CGPoint(x: W / 2, y: 330), height: 290 * outBack(prog(local, 0, 0.55)), rotate: 2 * sin(t * 1.3))
     kinetic("Nomi", W / 2, 640, 132, .bold, anchor: 0.5, rounded: true, tracking: -2, characters: true) { i, _ in
         let p = outCubic(prog(local, 0.25 + Double(i) * 0.06, 0.7 + Double(i) * 0.06))
-        return Look(dy: (1 - p) * 60, alpha: p, color: white)
+        return Look(dy: (1 - p) * 60, alpha: p, color: fg)
     }
     let tag = outCubic(prog(local, 0.75, 1.2))
-    text("Understand every lecture, in your own language.", W / 2, 720 + (1 - tag) * 16, 38, .regular, color: white, alpha: 0.92 * tag, anchor: 0.5)
+    text("Understand every lecture, in your own language.", W / 2, 720 + (1 - tag) * 16, 38, .regular, color: fg, alpha: 0.92 * tag, anchor: 0.5)
     let zh = outCubic(prog(local, 1.0, 1.45))
-    text("用母语听懂每一节课", W / 2, 774 + (1 - zh) * 16, 30, .medium, color: mint, alpha: zh, anchor: 0.5, tracking: 4)
+    text("用母语听懂每一节课", W / 2, 774 + (1 - zh) * 16, 30, .medium, color: accentText, alpha: zh, anchor: 0.5, tracking: 4)
     let cta = spring(prog(local, 1.4, 2.1))
     if cta > 0 {
         let label = "Free download  ·  nomi.software"
@@ -1131,16 +1141,16 @@ func captionsAndPointer(_ t: Double) {
     let close = prog(t, 18.0, 18.6) * (1 - prog(t, 24.2, 24.7))
     if close > 0 {
         group(close) {
-            wipeText("Hear it.", 110, 380, 84, .heavy, color: white, progress: prog(t, 18.2, 18.8))
-            wipeText("Read it.", 110, 480, 84, .heavy, color: white, progress: prog(t, 18.7, 19.3))
-            wipeText("Understand it.", 110, 580, 84, .heavy, color: mint, progress: prog(t, 19.2, 19.8))
+            wipeText("Hear it.", 110, 380, 84, .heavy, color: fg, progress: prog(t, 18.2, 18.8))
+            wipeText("Read it.", 110, 480, 84, .heavy, color: fg, progress: prog(t, 18.7, 19.3))
+            wipeText("Understand it.", 110, 580, 84, .heavy, color: accentText, progress: prog(t, 19.2, 19.8))
             let p = outCubic(prog(t, 20.2, 20.8))
             let a = CGRect(x: 110, y: 640 + (1 - p) * 14, width: measure("Pause and resume anytime", 22, .medium) + 36, height: 44)
-            pill(a, fill: white, 0.1 * p)
+            pill(a, fill: fg, light ? 0.06 * p : 0.1 * p)
             text("Pause and resume anytime", a.minX + 18, a.midY + 7.5, 22, .medium, color: ice, alpha: p)
             let q = outCubic(prog(t, 20.6, 21.2))
             let b = CGRect(x: 110, y: 696 + (1 - q) * 14, width: measure("AirPods and Bluetooth mics", 22, .medium) + 36, height: 44)
-            pill(b, fill: white, 0.1 * q)
+            pill(b, fill: fg, light ? 0.06 * q : 0.1 * q)
             text("AirPods and Bluetooth mics", b.minX + 18, b.midY + 7.5, 22, .medium, color: ice, alpha: q)
         }
     }

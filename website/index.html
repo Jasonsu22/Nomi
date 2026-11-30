@@ -490,7 +490,7 @@ footer { padding: 48px 0 56px; color: var(--text-3); font-size: 14px; }
         <p><span data-i18n="video2">Watch Nomi write down a class, answer the teacher's questions and explain an idea. 70 seconds, with sound.</span></p>
       </div>
       <div class="video-frame reveal" style="--d:.1s">
-        <video controls playsinline preload="none" poster="nomi-promo-poster.jpg" width="1920" height="1080">
+        <video id="promo" controls playsinline preload="none" poster="nomi-promo-poster.jpg" width="1920" height="1080">
           <source src="nomi-promo.mp4" type="video/mp4">
           <a href="nomi-promo.mp4"><span data-i18n="video3">Watch the video</span></a>
         </video>
@@ -1192,6 +1192,40 @@ footer { padding: 48px 0 56px; color: var(--text-3); font-size: 14px; }
       document.querySelectorAll('a[data-os="windows"]').forEach(function (a) { a.href = asset.browser_download_url; });
     })
     .catch(function () {});
+})();
+</script>
+<script>
+// The promo comes in the page's two looks. Show the one that matches light or dark mode, and switch
+// when the mode changes, keeping the place and play state if it is already playing.
+(function () {
+  var video = document.getElementById("promo");
+  if (!video) return;
+  var root = document.documentElement;
+  var query = window.matchMedia("(prefers-color-scheme: dark)");
+  function isDark() {
+    var forced = root.getAttribute("data-theme");
+    return forced ? forced === "dark" : query.matches;
+  }
+  function apply() {
+    var dark = isDark();
+    var src = dark ? "nomi-promo.mp4" : "nomi-promo-light.mp4";
+    var source = video.querySelector("source");
+    if (source.getAttribute("src") === src) return;
+    var time = video.currentTime, playing = !video.paused && !video.ended, started = time > 0 || playing;
+    video.poster = dark ? "nomi-promo-poster.jpg" : "nomi-promo-poster-light.jpg";
+    source.setAttribute("src", src);
+    video.querySelector("a").setAttribute("href", src);
+    if (!started) { video.load(); return; }
+    video.load();
+    video.addEventListener("loadedmetadata", function resume() {
+      video.removeEventListener("loadedmetadata", resume);
+      video.currentTime = time;
+      if (playing) video.play().catch(function () {});
+    });
+  }
+  apply();
+  if (query.addEventListener) query.addEventListener("change", apply); else query.addListener(apply);
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 </script>
 </body>
