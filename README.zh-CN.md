@@ -13,12 +13,7 @@
   <a href="README.md">English</a> · <strong>中文</strong> · <a href="https://nomi.software">nomi.software</a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Design/README/hero-dark.svg">
-    <img src="Design/README/hero-light.svg" width="760" alt="老师讲课时 Nomi 实时写下内容，逐段翻译，并回答老师提出的问题">
-  </picture>
-</p>
+**要解决的问题：**用第二语言上课时，老师语速太快，你没法同时听懂、查生词、记笔记。Nomi 替你听：老师说一句，它就写下一句，并把译文放在每句下方，全部在你自己的电脑上完成。
 
 <p align="center">
   <a href="https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg"><img src="Design/README/download-zh.svg" height="54" alt="下载 Mac 版"></a>
@@ -35,9 +30,29 @@
   <img src="https://img.shields.io/badge/license-MIT-20B68A?style=flat-square" alt="MIT 许可">
 </p>
 
-## 💡 为什么用 Nomi
+## ⚡ 快速开始
 
-用第二语言上课本来就不容易：老师语速快，生词到处都是，边听边记往往两头都顾不好。Nomi 帮你听、帮你记，把每一段翻译在原文下方，下课后还能就课上的内容回答你的问题。语音识别和翻译都在你的 Mac 上完成，你的课堂只留在你手里。
+1. **安装：**[下载 Mac 版](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg)（Apple 芯片，macOS 26）或 [Windows 版](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe)（Windows 10 和 11），然后打开。[第一次打开的步骤 ↓](#-%E5%AE%89%E8%A3%85)
+2. **设置一次：**设置向导会下载语音识别和翻译模型，之后离线也能用。
+3. **录音：**上课时点 **开始录制**，老师的话会随说随出，译文显示在下方。
+
+想自己编译？请看[开发者](#%EF%B8%8F-%E5%BC%80%E5%8F%91%E8%80%85)。
+
+**你能得到什么**
+
+- 🎙️ **实时转写和翻译**，原文译文对照，支持 9 种语言
+- ❓ **老师的提问都有答案**，每个问题都能跳回录音里的那一刻
+- 💬 **问你录过的任何一节课**，每个回答都标出来源
+- 📎 **课件和阅读材料**，与课堂内容一起读
+- 📝 **总结**：要点、新术语和结论
+- 🔒 **隐私：**识别和翻译在你的电脑上完成，不需要账号
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Design/README/hero-dark.svg">
+    <img src="Design/README/hero-light.svg" width="760" alt="老师讲课时 Nomi 实时写下内容，逐段翻译，并回答老师提出的问题">
+  </picture>
+</p>
 
 ## ✨ 能做什么
 
@@ -103,8 +118,6 @@
 3. 从开始菜单打开 Nomi。设置向导会下载适合你电脑的模型（1–4 GB）。
 
 Nomi Windows 版支持 64 位 Windows 10 和 11。有 NVIDIA、AMD 或 Intel 显卡时通过 Vulkan 使用显卡，没有时使用处理器。
-
-Windows 版的代码签名由 [SignPath.io](https://about.signpath.io/) 免费提供，证书来自 [SignPath Foundation](https://signpath.org/)。详见[代码签名政策](CODE_SIGNING.md)（英文）。
 
 <details>
 <summary><b>常见问题</b></summary>

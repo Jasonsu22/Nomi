@@ -13,12 +13,7 @@
   <strong>English</strong> · <a href="README.zh-CN.md">中文</a> · <a href="https://nomi.software">nomi.software</a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="Design/README/hero-dark.svg">
-    <img src="Design/README/hero-light.svg" width="760" alt="Nomi writes a lecture down as the teacher speaks, translates each passage, and answers the teacher's questions">
-  </picture>
-</p>
+**The problem:** in a lecture taught in your second language, the teacher talks too fast to follow, look up new words and take notes at the same time. Nomi listens for you: it writes the lecture down as it is spoken and puts the translation under each sentence, all on your own computer.
 
 <p align="center">
   <a href="https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg"><img src="Design/README/download-en.svg" height="54" alt="Download for Mac"></a>
@@ -35,9 +30,29 @@
   <img src="https://img.shields.io/badge/license-MIT-20B68A?style=flat-square" alt="MIT License">
 </p>
 
-## 💡 Why Nomi
+## ⚡ Quick start
 
-Studying in a second language is hard. The teacher talks fast, new terms are everywhere, and you can't listen and take notes at the same time. Nomi does the listening and writing for you, translates every passage right under the original, and answers your questions about the class afterwards. Speech recognition and translation run on your Mac, so your classes stay with you.
+1. **Install:** [download for Mac](https://github.com/Jasonsu22/Nomi/releases/latest/download/Nomi-arm64.dmg) (Apple silicon, macOS 26) or [for Windows](https://github.com/Jasonsu22/Nomi/releases/download/windows-v0.10.3/Nomi-0.10.3-x64-setup.exe) (10 and 11), then open it. [First-launch steps ↓](#-install)
+2. **Set up once:** the setup guide downloads the speech and translation models. After that they work offline.
+3. **Record:** click **Start Recording** in class. The teacher's words appear as they speak, with the translation underneath.
+
+Want to build it yourself? See [For developers](#%EF%B8%8F-for-developers).
+
+**What you get**
+
+- 🎙️ **Live transcript and translation**, side by side, in 9 languages
+- ❓ **The teacher's questions, answered**, each linked to its moment in the recording
+- 💬 **Ask about any class you recorded**, with every answer showing where it came from
+- 📎 **Slides and readings** read together with the lecture
+- 📝 **Summaries** of key points, new terms and conclusions
+- 🔒 **Private:** recognition and translation run on your computer, with no account
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="Design/README/hero-dark.svg">
+    <img src="Design/README/hero-light.svg" width="760" alt="Nomi writes a lecture down as the teacher speaks, translates each passage, and answers the teacher's questions">
+  </picture>
+</p>
 
 ## ✨ What it does
 
@@ -103,8 +118,6 @@ You only do this once. Nomi needs macOS 26 or later on Apple silicon (M1 or newe
 3. Open Nomi from the Start menu. The setup guide downloads the models that suit your PC (1–4 GB).
 
 Nomi for Windows runs on Windows 10 and 11, 64-bit. It uses an NVIDIA, AMD or Intel graphics card through Vulkan when there is one, and the processor otherwise.
-
-Free code signing on Windows provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See the [code signing policy](CODE_SIGNING.md).
 
 <details>
 <summary><b>FAQ</b></summary>
